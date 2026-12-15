@@ -6,6 +6,10 @@ Explora un modelo 3D desde distintos ángulos moviendo la cabeza. Separa las pie
 | --- | --- |
 | ![Armadura azul vista de frente](media/armadura.png) | ![Vista frontal de los componentes](media/despiece.png) |
 
+## Grabación de pantalla
+
+[Ver AZUR en acción · MP4, 1 min 20 s](https://raw.githubusercontent.com/tomascortes/azur-web/main/media/azur-demo.mp4) · [Descargar la grabación original · MOV, 347 MB](https://github.com/tomascortes/azur-web/releases/download/demo-2026-12-15/azur-original.mov)
+
 ## Video de gestos
 
 [![Ver la guía de los gestos con la mano](media/gestos.jpg)](public/gestos.mp4)
