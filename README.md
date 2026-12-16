@@ -1,6 +1,6 @@
 # AZUR · Holographic Studio
 
-[Open AZUR in your browser](https://tomascortes.github.io/azur-web/) · [Watch the screen recording](https://raw.githubusercontent.com/tomascortes/azur-web/main/media/azur-demo.mp4) · [Watch the gesture guide](https://tomascortes.github.io/azur-web/gestures.mp4)
+[Open AZUR in your browser](https://tomascortes.github.io/azur-web/) · [Watch the screen recording](https://tomascortes.github.io/azur-web/azur-demo.mp4) · [Watch the gesture guide](https://tomascortes.github.io/azur-web/gestures.mp4)
 
 Move your head to look around a 3D model. Spread your hands to pull the parts apart, pinch to pick up one part, or bring three fingertips together to move the whole model. AZUR opens with Iron Man’s armor. You can also switch to a turbine or open a GLB exported from Blender.
 
@@ -36,7 +36,7 @@ If the pinch meter stays below 100%, increase **Pinch sensitivity**. If a grab s
 
 ## Screen recording
 
-[Watch the demo with English controls (MP4, 1 min 20 sec)](https://raw.githubusercontent.com/tomascortes/azur-web/main/media/azur-demo.mp4) or [download the original recording (MOV, 347 MB)](https://github.com/tomascortes/azur-web/releases/download/demo-2026-12-15/azur-original.mov). The English edition overlays translated controls on the recording and keeps the original hand movements and audio. The original shows the Spanish interface.
+[Watch the demo with English controls (MP4, 1 min 20 sec)](https://tomascortes.github.io/azur-web/azur-demo.mp4) or [download the original recording (MOV, 347 MB)](https://github.com/tomascortes/azur-web/releases/download/demo-2026-12-15/azur-original.mov). The [English MP4](media/azur-demo.mp4) overlays translated controls on the recording and keeps the original hand movements and audio. The original shows the Spanish interface.
 
 ## Mouse and keyboard
 
@@ -83,6 +83,6 @@ npm run build
 npm run preview
 ```
 
-To deploy, serve the contents of `dist/` over HTTPS with the `application/wasm` MIME type for WebAssembly files. The tests use synthetic tracking landmarks and the actual meshes. Check physical camera tracking on your device.
+To host the screen recording alongside the viewer, copy `media/azur-demo.mp4` into `dist/` after building. To deploy, serve the contents of `dist/` over HTTPS with the `application/wasm` MIME type for WebAssembly files. The tests use synthetic tracking landmarks and the actual meshes. Check physical camera tracking on your device.
 
 AZUR uses [Three.js](https://threejs.org/) for mesh loading, picking and projection, a custom CPU rasterizer on Canvas 2D for the holographic effect, and MediaPipe’s [Hand Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker/web_js) and [Face Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker/web_js) for tracking.
