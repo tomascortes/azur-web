@@ -1,64 +1,66 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Azur · Estudio holográfico</title>
+<title>Azur · Holographic Studio</title>
 <link rel="stylesheet" href="./src/style.css">
 </head>
 <body>
 <header>
  <div class="brand"><svg viewBox="0 0 38 38" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 2 35 11 19 20 3 11Z M3 19 19 28 35 19 M3 27 19 36 35 27"/></svg>AZUR</div>
- <div class="models"><button id="armor" aria-pressed="true">Iron Man</button><button id="turbine">Turbina</button></div>
- <button id="open">＋ Abrir GLB</button><input hidden id="file" type="file" accept=".glb">
- <button id="guide">Guía</button>
- <button id="camera" class="primary">Activar cámara</button>
+ <div class="models"><button id="armor" aria-pressed="true">Iron Man</button><button id="turbine">Turbine</button></div>
+ <button id="open">＋ Open GLB</button><input hidden id="file" type="file" accept=".glb">
+ <button id="guide">Guide</button>
+ <button id="camera" class="primary">Start camera</button>
 </header>
 <main>
  <aside class="pieces">
-  <div class="row"><h2>Piezas</h2><span class="badge" id="count">–</span></div>
-  <input id="find" type="search" placeholder="Buscar una pieza" aria-label="Buscar una pieza">
-  <button id="all" class="row">Conjunto <kbd>Esc</kbd></button>
+  <div class="row"><h2>Parts</h2><span class="badge" id="count">–</span></div>
+  <input id="find" type="search" placeholder="Search parts" aria-label="Search parts">
+  <button id="all" class="row">Whole model <kbd>Esc</kbd></button>
   <div id="list"></div>
-  <button id="solo" disabled>Aislar pieza</button>
+  <button id="solo" disabled>Isolate part</button>
  </aside>
  <section class="center">
   <div id="stage">
-   <canvas id="screen" aria-label="Visor tridimensional de la armadura"></canvas>
-   <div id="hud"><small id="mode">VISTA 3D</small><strong id="selection">Conjunto</strong></div>
-   <div id="panTools"><button id="pan" aria-pressed="false" title="Mover el conjunto (M)">✥ Mover</button><button id="fit" title="Encuadrar el modelo (F)">Centrar modelo</button></div>
-   <div id="tools"><button id="xray">Rayos X</button><button id="reset" title="Restablecer la vista">↺ Reiniciar</button></div>
+   <canvas id="screen" aria-label="Interactive 3D model viewer"></canvas>
+   <div id="hud"><small id="mode">3D VIEW</small><strong id="selection">Whole model</strong></div>
+   <div id="panTools"><button id="pan" aria-pressed="false" title="Move the whole model (M)">✥ Move</button><button id="fit" title="Fit the model in view (F)">Center model</button></div>
+   <div id="tools"><button id="xray">X-ray</button><button id="reset" title="Reset view">↺ Reset</button></div>
    <div id="cursor0" class="pointer" hidden></div><div id="cursor1" class="pointer" hidden></div>
-   <div id="touch" hidden><button data-action="explode">Separar</button><button data-action="join">Ensamblar</button><button data-action="all">Conjunto</button></div>
-   <div id="message" role="status">Cargando armadura…</div>
+   <div id="touch" hidden><button data-action="explode">Spread</button><button data-action="join">Reassemble</button><button data-action="all">Whole model</button></div>
+   <div id="message" role="status">Loading armor…</div>
   </div>
   <div class="bar">
-   <button id="explode">Separar</button><input type="range" id="spread" min="0" max="100" value="0" aria-label="Separación de las piezas"><output id="percent">0 %</output>
-   <button id="join">Ensamblar</button>
+   <button id="explode">Spread</button><input type="range" id="spread" min="0" max="100" value="0" aria-label="Part spacing"><output id="percent">0%</output>
+   <button id="join">Reassemble</button>
   </div>
  </section>
  <aside class="panel">
-  <div class="row"><h2>Control gestual</h2><span class="dot" id="dot"></span></div>
-  <div id="preview"><video muted playsinline></video><canvas id="skeleton"></canvas><div id="empty">La cámara está apagada</div></div>
-  <div class="row"><span id="face">Sin seguimiento</span><button id="calibrate" disabled>Calibrar</button></div>
-  <div class="feedback"><strong id="gesture">Prueba con el ratón</strong><div id="tip">Arrastra el fondo para girar. Usa Mayús y arrastra una pieza para sacarla.</div></div>
-  <label for="sens" class="row">Sensibilidad de pinza <output id="value">50 %</output></label>
+  <div class="row"><h2>Gesture controls</h2><span class="dot" id="dot"></span></div>
+  <div id="preview"><video muted playsinline></video><canvas id="skeleton"></canvas><div id="empty">Camera off</div></div>
+  <div class="row"><span id="face">Tracking off</span><button id="calibrate" disabled>Calibrate</button></div>
+  <div class="feedback"><strong id="gesture">Try the mouse</strong><div id="tip">Drag the background to rotate. Shift-drag a part to move it.</div></div>
+  <label for="sens" class="row">Pinch sensitivity <output id="value">50%</output></label>
   <input type="range" id="sens" min="0" max="100" value="50">
   <div id="cards"></div>
  </aside>
 </main>
 <dialog id="tutorial">
- <div class="row"><h2>Tu primera pieza</h2><button id="close">Cerrar</button></div>
- <p>La armadura ya está cargada. Prueba primero con una hombrera. Para colocar el modelo donde quieras, pulsa <b>Mover</b> y arrastra. Pulsa <b>Centrar modelo</b> para recuperar la vista.</p>
- <ol><li>Pulsa <b>Activar cámara</b>. Permite el acceso, mira al centro y pulsa <b>Calibrar</b>.</li>
- <li>Con una mano abierta, deja un pequeño espacio entre pulgar e índice y coloca el círculo sobre una hombrera.</li>
- <li>Junta las yemas. Deja el dedo medio estirado y espera a que el círculo se vuelva dorado. Mueve la mano y abre los dedos para soltar.</li>
- <li>Para mover todo, junta a la vez pulgar, índice y medio. Mantén los otros dos dedos arriba. El círculo se vuelve violeta.</li>
- <li>Para desmontar, empieza con dos palmas abiertas cerca una de otra y sepáralas. Pulsa <b>Ensamblar</b> para devolver cada pieza a su sitio.</li></ol>
- <p>Si no engancha, sube la sensibilidad. Si agarra antes de tocar los dedos, bájala. Evita tapar una mano con la otra.</p>
- <p><b>Sin cámara</b> · Clic selecciona. Mayús + arrastre mueve, Alt + arrastre cambia profundidad. La rueda acerca o aleja y Mayús + rueda escala la pieza. Esc vuelve al conjunto. E separa, R ensambla y 0 reinicia.</p>
- <p><a href="./gestos.mp4" target="_blank" rel="noopener">Ver el video de los gestos ↗</a></p>
- <small>El video de tu cámara se procesa aquí, sin grabarse ni subirse.</small>
+ <div class="row"><h2>Pick up your first part</h2><button id="close">Close</button></div>
+ <p>Try the left shoulder plate on Iron Man. Click <b>Move</b> and drag to position the armor. Click <b>Center model</b> to bring it back into view.</p>
+ <ol>
+  <li>Click <b>Start camera</b> and allow access. Look at the center of the screen and click <b>Calibrate</b>.</li>
+  <li>Hold one hand up with your thumb and index finger slightly apart. Move the circle over the shoulder plate.</li>
+  <li><b>Grab one part.</b> Touch your thumb to your index finger. Keep your middle finger straight until the circle turns gold. Move your hand, then open the pinch to release.</li>
+  <li><b>Move the whole model.</b> Touch your thumb, index and middle fingertips together. Keep the other two fingers up. The circle turns purple. Move your hand, then open your fingers to release.</li>
+  <li><b>Spread the parts.</b> Start with both palms open and close together. Move your hands apart. Click <b>Reassemble</b> to put every part back in place.</li>
+ </ol>
+ <p>If the pinch fails to register, increase <b>Pinch sensitivity</b>. If it registers too early, lower it. Keep both hands visible.</p>
+ <p><b>Without a camera</b> · Click to select. Shift-drag to move a part or Alt-drag to change its depth. Scroll to zoom or hold Shift and scroll to resize the selection. Press Esc for the whole model, E to spread the parts, R to reassemble and 0 to reset.</p>
+ <p><a href="./gestures.mp4" target="_blank" rel="noopener">Watch the 27-second gesture guide ↗</a></p>
+ <small>Your browser processes camera frames locally. AZUR never records or uploads them.</small>
 </dialog>
 <script type="module" src="./src/main.js"></script>
 </body>

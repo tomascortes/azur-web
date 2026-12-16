@@ -1,7 +1,7 @@
 import {readHand,facePose} from './gestures.js'
 let vision
 export async function track(video,receive,signal){
- if(!navigator.mediaDevices?.getUserMedia)throw Error('Usa HTTPS o localhost para activar la cámara.')
+ if(!navigator.mediaDevices?.getUserMedia)throw Error('Use HTTPS or localhost to start the camera.')
  const stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:960},height:{ideal:540},facingMode:'user'},audio:false})
  const stop=()=>{stream.getTracks().forEach(t=>t.stop());video.srcObject=null}
  if(signal.aborted){for(const t of stream.getTracks())t.stop();return}

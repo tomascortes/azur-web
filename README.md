@@ -1,76 +1,81 @@
-# AZUR · Estudio holográfico
+# AZUR · Holographic Studio
 
-Explora un modelo 3D desde distintos ángulos moviendo la cabeza. Separa las piezas con las palmas, toma una con dos dedos o mueve todo el modelo con tres. La armadura de Iron Man aparece al abrir la página. También puedes elegir la turbina o cargar otro GLB.
+[Open AZUR in your browser](https://tomascortes.github.io/azur-web/) · [Watch the screen recording](https://raw.githubusercontent.com/tomascortes/azur-web/main/media/azur-demo.mp4) · [Watch the gesture guide](https://tomascortes.github.io/azur-web/gestures.mp4)
 
-| Armadura montada | Las 39 piezas separadas |
+Move your head to look around a 3D model. Spread your hands to pull the parts apart, pinch to pick up one part, or bring three fingertips together to move the whole model. AZUR opens with Iron Man’s armor. You can also switch to a turbine or open a GLB exported from Blender.
+
+| Assembled armor | All 39 parts spread apart |
 | --- | --- |
-| ![Armadura azul vista de frente](media/armadura.png) | ![Vista frontal de los componentes](media/despiece.png) |
+| ![Front view of the blue holographic armor](media/armor.png) | ![Exploded view of the armor showing all 39 parts](media/exploded-view.png) |
 
-## Grabación de pantalla
+## Try it in a minute
 
-[Ver AZUR en acción · MP4, 1 min 20 s](https://raw.githubusercontent.com/tomascortes/azur-web/main/media/azur-demo.mp4) · [Descargar la grabación original · MOV, 347 MB](https://github.com/tomascortes/azur-web/releases/download/demo-2026-12-15/azur-original.mov)
+1. **Position the model.** Click **Move** and drag anywhere in the viewer. Click **Move** again to rotate. **Center model** fits the visible parts on screen without changing their rotation or spacing.
+2. **Spread the parts.** Click **Spread** or drag the slider. **Reassemble** puts the parts back in place.
+3. **Set up tracking.** Click **Start camera** and allow access. Look at the center of the screen and click **Calibrate**. Face a light source and hold your hands at chest height.
+4. **Pick up a shoulder plate.** Aim the circle at the plate. Touch your thumb to your index finger while keeping your middle finger straight. When the circle turns gold, move your hand. Open your fingers to release.
 
-## Video de gestos
+To switch from one part to the whole model, click **Whole model** or press **Esc**. With the camera on, a three-finger pinch grabs the whole model even when you point at a part.
 
-[![Ver la guía de los gestos con la mano](media/gestos.jpg)](public/gestos.mp4)
+## Gesture guide
 
-[Ver o descargar el video MP4 de 27 segundos](public/gestos.mp4). Las manos ilustradas muestran cada posición junto al resultado en una turbina de 13 componentes. También está disponible desde **Guía** en la aplicación.
+[![Illustrated hand gestures and their effects on the turbine](media/gestures.jpg)](https://tomascortes.github.io/azur-web/gestures.mp4)
 
-## Inicio rápido
+The [27-second guide](public/gestures.mp4) shows each hand position alongside a 13-part turbine. You can also open it from **Guide** in the app.
 
-Con Node.js 22.12 o posterior y npm, ejecuta en la carpeta del proyecto
+| Gesture | What it does |
+| --- | --- |
+| Touch thumb and index finger, keeping the middle finger straight | Grab the part under the gold circle. Turn your wrist to rotate it or move your hand toward the camera to change depth. |
+| Touch thumb, index and middle fingertips together | Grab the whole model. The circle turns purple. Open all three fingers to release. |
+| Hold up two open palms | Move your hands apart to spread the parts. Bring them closer to close the gaps. |
+| Pinch with both hands | Change the distance between your hands to resize the selection. Twist to rotate it. |
+| Make a fist | Move your fist sideways or up and down to rotate the whole model. |
+| Move your head | Change the viewing angle through head-coupled perspective. |
+
+If the pinch meter stays below 100%, increase **Pinch sensitivity**. If a grab starts before your fingertips touch, lower it. If one hand disappears from the preview, move a little farther from the camera.
+
+## Screen recording
+
+[Watch the demo with English controls (MP4, 1 min 20 sec)](https://raw.githubusercontent.com/tomascortes/azur-web/main/media/azur-demo.mp4) or [download the original recording (MOV, 347 MB)](https://github.com/tomascortes/azur-web/releases/download/demo-2026-12-15/azur-original.mov). The English edition overlays translated controls on the recording and keeps the original hand movements and audio. The original shows the Spanish interface.
+
+## Mouse and keyboard
+
+| Control | Action |
+| --- | --- |
+| M, then drag | Move the whole model. Press M again to return to rotation. |
+| F | Center the visible parts and fit them on screen. |
+| Drag the background | Rotate the whole model. |
+| Click a part, then drag it | Rotate the selected part. |
+| Shift-drag | Move a part. |
+| Alt-drag vertically (Option on Mac) | Change depth. |
+| Scroll / Shift-scroll | Zoom / resize the selection. |
+| Double-click / I | Isolate the selected part or show all parts. |
+| Esc | Select the whole model. |
+| E / R | Toggle part spacing / reassemble. |
+| X / 0 | Toggle X-ray / reset the view. |
+| C / ? | Toggle the camera / open the guide. |
+
+## Blender models, privacy and limits
+
+- Export from Blender as **glTF Binary (.glb)** with one object per part. Use static meshes, embed all resources and turn off Draco compression. AZUR renders the geometry as a blue hologram. Edits last until you reload or switch models.
+- The included models have custom layouts for the exploded view. Other models spread radially. The viewer accepts up to 80 MB, 1,000 parts and 1.2 million triangles. Performance depends on your device.
+- Camera access requires HTTPS or a secure local origin such as localhost. AZUR estimates head and hand depth from a single camera and processes frames in your browser. It never records or uploads them. Click **Stop camera** to end tracking.
+- The armor is an unofficial interpretation created for this demo. Iron Man belongs to its respective rights holders. This project is unaffiliated with Marvel.
+
+## Run locally
+
+With Node.js 22.12 or later and npm installed, run these commands in the project directory.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Abre la dirección local que muestra Vite. En macOS también puedes ejecutar **Abrir Azur.command**. Si falta la compilación, el lanzador instala las dependencias y compila antes de servir la página.
+Open the local address printed by Vite. On macOS, you can also run **Open Azur.command**. If the build is missing, the launcher installs dependencies and builds the app before serving it.
 
-En el primer arranque se descargan dos modelos de Google MediaPipe. El script comprueba sus hashes SHA-256 y copia el código WebAssembly desde el paquete de npm. Después la aplicación sirve los recursos desde el mismo origen y procesa la imagen de la webcam en tu navegador. No necesita claves de API ni un servidor de inferencia.
+On the first run, the setup script downloads two Google MediaPipe models, verifies their SHA-256 hashes and copies the WebAssembly files from the npm package. The app then serves these resources locally. It requires no API keys or remote inference server.
 
-## Primer minuto
-
-1. **Mover y centrar.** Pulsa **Mover** y arrastra desde cualquier parte del visor. Vuelve a pulsarlo para girar. **Centrar modelo** encuadra lo que esté visible y conserva la rotación y el despiece.
-2. **Separar.** Pulsa **Separar** o mueve el deslizador. Pulsa **Ensamblar** para devolver las piezas a su sitio.
-3. **Activar la cámara.** Permite el acceso, mira al centro y pulsa **Calibrar**. Prueba con luz frontal y las manos a la altura del pecho.
-4. **Tomar una pieza.** Apunta el círculo a una hombrera. Junta solo pulgar e índice. Mantén el dedo medio estirado hasta ver el círculo dorado. Mueve la mano y suelta abriendo los dedos.
-
-### Qué hacer con las manos
-
-| Gesto | Resultado |
-| --- | --- |
-| Pulgar e índice, dedo medio arriba | Agarrar la pieza bajo el círculo. Girar la muñeca la rota. Acercar la mano cambia la profundidad. |
-| Pulgar, índice y medio juntos | Mover la armadura completa. El círculo cambia a violeta. Abre los tres dedos para soltar. |
-| Dos palmas abiertas | Separar las manos expande todas las piezas. Acercarlas reduce la separación. |
-| Una pinza con cada mano | Escalar la selección al variar la distancia. Girar ambas manos la rota. |
-| Puño cerrado | Girar el modelo al mover el puño. |
-| Mover la cabeza | Cambiar el punto de vista con proyección asimétrica. |
-
-Si la pinza no llega al 100 %, sube la sensibilidad. Si agarra antes de que las yemas se toquen, bájala. Si falta una mano en la vista previa, aléjate un poco. Para pasar de una pieza a todo el modelo, usa **Esc** o **Conjunto**.
-
-### Ratón y teclado
-
-| Control | Acción |
-| --- | --- |
-| M, arrastrar | Desplazar todo el conjunto |
-| F | Centrar y encuadrar |
-| Arrastrar el fondo | Girar el conjunto |
-| Clic en una pieza y arrastrarla | Girar la pieza seleccionada |
-| Mayús + arrastre | Trasladar una pieza |
-| Alt + arrastre vertical | Cambiar profundidad |
-| Rueda o Mayús + rueda | Acercar la vista o escalar la selección |
-| Doble clic o I | Aislar o mostrar todo |
-| E, R, X, 0 | Separar, ensamblar, rayos X, reiniciar |
-
-## Modelos, privacidad y límites
-
-- Los cambios son temporales. Exporta desde Blender como **glTF Binary (.glb)** con un objeto por pieza. Usa mallas estáticas, recursos integrados y geometría sin compresión Draco. El visor sustituye los materiales por el holograma.
-- La separación está ajustada para los modelos incluidos. Los demás se expanden radialmente. Se admiten archivos de hasta 80 MB, 1.000 piezas y 1,2 millones de triángulos. El rendimiento depende del equipo.
-- La cámara necesita HTTPS o un origen local seguro. Usa **Apagar cámara** para finalizar. El visor no graba ni envía las imágenes. La profundidad de cabeza y manos se estima con una cámara monocular.
-- La armadura es una interpretación no oficial creada para la demostración. Iron Man pertenece a sus respectivos titulares. Este proyecto no está afiliado con Marvel.
-
-## Compilación y pruebas
+## Build and test
 
 ```sh
 npm test
@@ -78,6 +83,6 @@ npm run build
 npm run preview
 ```
 
-Para publicar la web, sirve el contenido de `dist/` por HTTPS con archivos .wasm de tipo application/wasm. Las pruebas usan puntos sintéticos y las mallas reales. La detección con una cámara física requiere comprobación en el dispositivo.
+To deploy, serve the contents of `dist/` over HTTPS with the `application/wasm` MIME type for WebAssembly files. The tests use synthetic tracking landmarks and the actual meshes. Check physical camera tracking on your device.
 
-El proyecto usa [Three.js](https://threejs.org/) para importar las mallas, seleccionar y proyectar, un rasterizador de CPU propio sobre Canvas 2D para el acabado azul, y [MediaPipe Hands](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker/web_js) y [Face Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker/web_js) para el seguimiento.
+AZUR uses [Three.js](https://threejs.org/) for mesh loading, picking and projection, a custom CPU rasterizer on Canvas 2D for the holographic effect, and MediaPipe’s [Hand Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker/web_js) and [Face Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker/web_js) for tracking.

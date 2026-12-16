@@ -3,30 +3,32 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {clamp} from './gestures.js'
 
+import {originalNames} from './legacy.js'
+
 const layout={
- 'Máscara':[0,3.17,.2],Casco:[-.78,3.15,0],'Mandíbula':[0,2.78,.18],Cuello:[.78,3.12,0],
- Collar:[0,2.49,0],'Reactor ARC':[0,1.88,.44],Dorsal:[-1.75,1.63,-.23],Chasis:[1.75,1.63,-.23],
+ Faceplate:[0,3.17,.2],Helmet:[-.78,3.15,0],'Chin guard':[0,2.78,.18],Neck:[.78,3.12,0],
+ Collar:[0,2.49,0],'Arc reactor':[0,1.88,.44],'Back plate':[-1.75,1.63,-.23],Frame:[1.75,1.63,-.23],
  'Abdomen 3':[0,1.19,.13],'Abdomen 2':[0,.8,.13],'Abdomen 1':[0,.41,.13],
- 'Cinturón':[0,.07,0],Pelvis:[0,-.35,0]
+ Belt:[0,.07,0],Pelvis:[0,-.35,0]
 }
 for(const [name,[x,y,z]] of Object.entries({
- Pectoral:[.69,1.88,.15],Costado:[.87,.67,0],Hombrera:[2.64,2.31,0],'Bíceps':[2.85,1.53,0],
- Codo:[3.02,.92,0],Antebrazo:[3.23,.31,.1],Guante:[3.4,-.31,.14],Muslo:[.74,-1.04,0],
- 'Placa femoral':[1.56,-.92,.2],'Articulación':[.87,-1.85,0],Rodillera:[1.62,-1.82,.27],Greba:[.99,-2.59,0],Bota:[1.22,-3.32,.12]
+ 'chest plate':[.69,1.88,.15],'side panel':[.87,.67,0],'shoulder plate':[2.64,2.31,0],'upper arm':[2.85,1.53,0],
+ elbow:[3.02,.92,0],forearm:[3.23,.31,.1],gauntlet:[3.4,-.31,.14],thigh:[.74,-1.04,0],
+ 'thigh plate':[1.56,-.92,.2],'knee joint':[.87,-1.85,0],'knee guard':[1.62,-1.82,.27],'shin guard':[.99,-2.59,0],boot:[1.22,-3.32,.12]
 })){
- layout[name+' I']=[x,y,z];layout[name+' D']=[-x,y,z]
+ layout['Left '+name]=[x,y,z];layout['Right '+name]=[-x,y,z]
 }
 const vec=(...a)=>new T.Vector3(...a)
 const X=vec(1,0,0), Y=vec(0,1,0),Z=vec(0,0,1)
 export async function loadGLB(buffer){
  // Reject references to outside resources in a local file.
  const data=new DataView(buffer)
- if(data.getUint32(0,true)!==0x46546c67)throw Error('Elige un modelo binario .glb')
+ if(data.getUint32(0,true)!==0x46546c67)throw Error('Choose a binary .glb model.')
  const json=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,20,data.getUint32(12,true))))
- if([...(json.buffers||[]),...(json.images||[])].some(a=>a.uri && !a.uri.startsWith('data:')))throw Error('Exporta un GLB con todos los recursos integrados.')
+ if([...(json.buffers||[]),...(json.images||[])].some(a=>a.uri && !a.uri.startsWith('data:')))throw Error('Export a GLB with all resources embedded.')
  // Three groups material primitives under the same node. Keep that node as one part.
  const manager=new T.LoadingManager()
- manager.setURLModifier(url=>{if(!/^(blob:|data:)/.test(url))throw Error('Recurso externo');return url})
+ manager.setURLModifier(url=>{if(!/^(blob:|data:)/.test(url))throw Error('External resource blocked.');return url})
  const loader=new GLTFLoader(manager)
  // The hologram only needs geometry. Skip texture decoding and material allocation.
  loader.register(parser=>({name:'AZUR_geometry',beforeRoot(){
@@ -39,10 +41,10 @@ export async function loadGLB(buffer){
  scene.traverse(m=>{
   if(!m.isMesh)return
   const node=m.parent.isGroup && m.parent!==scene && m.parent.children.every(c=>c.isMesh) ? m.parent:m
-  const name=(node.userData.name || node.name || 'Pieza '+(groups.size+1)).replaceAll('_',' ')
+  const name=(node.userData.name || node.name || 'Part '+(groups.size+1)).replaceAll('_',' ')
   const g=m.geometry
   triangles+=(g.index?.count||g.attributes.position.count)/3
-  if(triangles>1200000)throw Error('Simplifica el modelo a menos de 1,2 millones de triángulos.')
+  if(triangles>1200000)throw Error('Reduce the model to 1.2 million triangles or fewer.')
   const copy=new T.BufferGeometry()
   copy.setAttribute('position',g.attributes.position.clone())
   copy.setIndex(g.index?.clone()||null)
@@ -50,16 +52,23 @@ export async function loadGLB(buffer){
   if(!groups.has(node))groups.set(node,{name,list:[]})
   groups.get(node).list.push(copy.index?copy.toNonIndexed():copy)
  })
- if(groups.size===0||groups.size>1000)throw Error('Elige un archivo con entre 1 y 1000 piezas.')
+ if(groups.size===0||groups.size>1000)throw Error('Choose a file with 1 to 1,000 parts.')
  const bounds=new T.Box3()
  const parts=Array.from(groups.values(),({name,list})=>{
   const geo=mergeGeometries(list)
   geo.computeBoundingBox();bounds.union(geo.boundingBox)
   return {name,geo}
  })
+ // Only rename parts in known AZUR exports. Keep custom model labels intact.
+ if(parts.length===39||parts.length===13){
+  const names=parts.map(p=>originalNames.get(p.name)??p.name)
+  const known=parts.length===39 ? names.every(n=>Object.hasOwn(layout,n)) :
+   names.includes('Front ring')&&names.includes('Nozzle')&&names.includes('Main shaft')
+  if(known&&new Set(names).size===parts.length)parts.forEach((p,i)=>p.name=names[i])
+ }
  const center=bounds.getCenter(vec()),s=bounds.getSize(vec())
  const unit=3.68/Math.max(s.x,s.y,s.z)
- if(!Number.isFinite(unit))throw Error('Tamaño de malla inválido.')
+ if(!Number.isFinite(unit))throw Error('Invalid mesh size.')
  for(const p of parts){
   const c=p.geo.boundingBox.getCenter(vec())
   p.base=c.clone().sub(center).multiplyScalar(unit)
@@ -75,7 +84,7 @@ export class Assembly{
   this.root=new T.Group();this.scene.add(this.root)
   this.camera=new T.PerspectiveCamera()
   this.armor=parts.length===39&&parts.every(p=>Object.hasOwn(layout,p.name))
-  this.turbine=parts.length===13 && parts.some(p=>p.name==='Tobera')
+  this.turbine=parts.length===13 && parts.some(p=>p.name==='Nozzle')
   this.eye=vec(0,0,6.5);this.ray=new T.Raycaster()
   const sorted=[...parts].sort((a,b)=>a.base.x-b.base.x)
   parts.forEach((p,i)=>{

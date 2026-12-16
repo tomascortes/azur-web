@@ -2,11 +2,15 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {loadGLB,Assembly} from '../src/model.js'
-for(const [name,count] of [['iron-man',39],['turbina',13]])test(name,async()=>{
+for(const [name,count] of [['iron-man',39],['turbine',13]])test(name,async()=>{
  const bytes=await readFile('public/models/'+name+'.glb')
  const model=new Assembly(await loadGLB(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)))
  assert.equal(model.parts.length,count)
- assert.ok(model.armor||model.turbine)
+ assert.ok(name==='iron-man'?model.armor:model.turbine)
+ const names=new Set(model.parts.map(p=>p.name))
+ assert.equal(names.size,count)
+ const expected=model.armor?['Faceplate','Left shoulder plate','Right shoulder plate']:['Front ring','Main shaft','Nozzle']
+ for(const label of expected)assert.ok(names.has(label),label)
  model.update(1.4);assert.ok(model.pick(.5,.5)>=0)
  model.expand(1);model.update(1.4)
  assert.equal(new Set(model.parts.map(p=>p.mesh.position.toArray().join(','))).size,count)

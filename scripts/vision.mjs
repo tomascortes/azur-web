@@ -14,6 +14,6 @@ for(const [name,sha] of Object.entries(models)){
  const url='https://storage.googleapis.com/mediapipe-models/'+name+'_landmarker/'+name+'_landmarker/float16/1/'+name+'_landmarker.task'
  const res=await fetch(url)
  const model=new Uint8Array(await res.arrayBuffer())
- if(!res.ok || hash(model)!==sha)throw Error('Modelo inválido: '+name)
+ if(!res.ok || hash(model)!==sha)throw Error('Invalid tracking model: '+name)
  await writeFile(path,model)
 }

@@ -9,11 +9,11 @@ const stage=$('stage'),canvas=$('screen'),ctx=canvas.getContext('2d'),video=docu
 const makeCanvas=(width,height)=>Object.assign(document.createElement('canvas'),{width,height})
 let model,controller,camera,faceRef,drag,pan=false,xray=false,notice,version=0,loading=false
 const cards={
- piece:['Pinza','Pulgar + índice · una pieza'],
- group:['Tres dedos','Añade el medio · conjunto'],
- palms:['Palmas abiertas','Separa o junta las piezas'],
- scale:['Dos pinzas','Escala y gira la selección'],
- fist:['Puño','Gira el modelo completo']
+ piece:['Pinch','Thumb + index for one part'],
+ group:['Three fingers','Add middle finger for all'],
+ palms:['Open palms','Spread or bring parts together'],
+ scale:['Two pinches','Resize and rotate selection'],
+ fist:['Fist','Rotate the whole model']
 }
 for(const [key,[title,tip]] of Object.entries(cards)){
  const row=document.createElement('div'),icon=makeCanvas(130,120),g=icon.getContext('2d')
@@ -30,14 +30,14 @@ function message(text,delay=3000){
 function sync(){
  if(!model)return
  const id=model.selected
- $('selection').textContent=model.parts[id]?.name||'Conjunto'
+ $('selection').textContent=model.parts[id]?.name||'Whole model'
  $('all').setAttribute('aria-pressed',id<0)
- $('solo').disabled=id<0;$('solo').textContent=model.solo?'Mostrar todo':'Aislar pieza'
+ $('solo').disabled=id<0;$('solo').textContent=model.solo?'Show all':'Isolate part'
  $('solo').setAttribute('aria-pressed',model.solo)
  for(const b of $('list').children)b.setAttribute('aria-pressed',+b.dataset.id===id)
  $('spread').value=Math.round(model.amount*100)
- $('percent').textContent=$('spread').value+' %'
- $('explode').textContent=model.amount>.5?'Contraer':'Separar'
+ $('percent').textContent=$('spread').value+'%'
+ $('explode').textContent=model.amount>.5?'Collapse':'Spread'
  $('touch').firstElementChild.textContent=$('explode').textContent
 }
 function select(i){
@@ -59,13 +59,13 @@ function pick(x,y){
 }
 async function load(name,file){
  const current=++version
- loading=true;drag=null;controller?.reset();message('Cargando modelo…',0)
+ loading=true;drag=null;controller?.reset();message('Loading model…',0)
  try{
   let buffer
-  if(file){if(file.size>80000000)throw Error('Elige un GLB de menos de 80 MB.');buffer=await file.arrayBuffer()}
+  if(file){if(file.size>80000000)throw Error('Choose a GLB file up to 80 MB.');buffer=await file.arrayBuffer()}
   else{
    const res=await fetch('./models/'+name+'.glb')
-   if(!res.ok)throw Error('No se pudo abrir el modelo')
+   if(!res.ok)throw Error('Could not open the model.')
    buffer=await res.arrayBuffer()
   }
   const parts=await loadGLB(buffer)
@@ -73,7 +73,7 @@ async function load(name,file){
   const next=new Assembly(parts)
   model?.dispose();model=next
   if(model.armor){
-   const key=name=>['Máscara','Casco','Reactor ARC','Hombrera I','Hombrera D'].indexOf(name)
+   const key=name=>['Faceplate','Helmet','Arc reactor','Left shoulder plate','Right shoulder plate'].indexOf(name)
    const order=p=>key(p.name)<0?6:key(p.name)
    parts.sort((a,b)=>order(a)-order(b))
   }
@@ -82,7 +82,7 @@ async function load(name,file){
    rotate:(...a)=>model.rotate(...a),resize:v=>model.resize(v),roll:a=>model.roll(a),move:(...a)=>model.move(...a)})
   $('sens').oninput()
   $('armor').setAttribute('aria-pressed',model.armor);$('turbine').setAttribute('aria-pressed',model.turbine)
-  $('mode').textContent=model.armor?'IRON MAN':model.turbine?'TURBINA':file?.name
+  $('mode').textContent=model.armor?'IRON MAN':model.turbine?'TURBINE':file?.name
   $('count').textContent=parts.length
   $('find').value='';$('list').replaceChildren()
   parts.forEach((p,i)=>{
@@ -92,12 +92,12 @@ async function load(name,file){
    $('list').append(b)
   })
   sync();message('')
- }catch(err){console.error(err);if(current===version)message(err.message||'Error de carga',0)}
+ }catch(err){console.error(err);if(current===version)message(err.message||'Could not load the model.',0)}
  finally{if(current===version)loading=false}
 }
 function resetView(){faceRef=null;model?.eye.set(0,0,6.5);if(model)model.dirty=true}
 $('armor').onclick=()=>load('iron-man')
-$('turbine').onclick=()=>load('turbina')
+$('turbine').onclick=()=>load('turbine')
 $('open').onclick=()=>$('file').click()
 $('file').onchange=e=>{if(e.target.files.length)load('',e.target.files[0]);e.target.value=''}
 window.ondragover=e=>e.preventDefault()
@@ -113,7 +113,7 @@ $('pan').onclick=()=>{
  pan=!pan;canvas.classList.toggle('pan',pan)
  $('pan').setAttribute('aria-pressed',pan)
  if(model&&pan)select(-1)
- message(pan?'Arrastra en cualquier lugar para mover todo. Pulsa M para volver a girar.':'Arrastra para girar.')
+ message(pan?'Drag anywhere to move the whole model. Press M to rotate again.':'Drag to rotate.')
 }
 $('fit').onclick=()=>{
  if(!model)return
@@ -128,9 +128,9 @@ $('guide').onclick=()=>$('tutorial').showModal()
 $('close').onclick=()=>$('tutorial').close()
 $('sens').oninput=()=>{
  if(controller)controller.threshold=.26+Number($('sens').value)*.004
- $('value').textContent=$('sens').value+' %'
+ $('value').textContent=$('sens').value+'%'
 }
-$('calibrate').onclick=()=>{resetView();message('Mira al centro de la pantalla',1400)}
+$('calibrate').onclick=()=>{resetView();message('Look at the center of the screen',1400)}
 function mouse(e){
  const r=stage.getBoundingClientRect()
  return {x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}
@@ -162,20 +162,20 @@ window.addEventListener('keydown',e=>{
  if(id)$(id).click()
 })
 const tips={
- '':['Apunta a una pieza','Junta pulgar e índice. Deja el dedo medio estirado.'],
- piece:['Pieza agarrada','Mueve la mano o gira la muñeca. Abre la pinza para soltar.'],
- group:['Conjunto agarrado','Mueve la mano. Separa los tres dedos para soltar.'],
- miss:['No se agarró ninguna pieza','Abre los dedos, apunta al centro de la pieza y vuelve a juntarlos.'],
- scale:['Dos pinzas','Separa o gira las dos manos para ajustar el tamaño o el ángulo.'],
- palms:['Palmas abiertas','Separa las manos para desmontar. Acércalas para juntar.'],
- fist:['Puño','Mueve el puño a los lados o hacia arriba para girar.']
+ '':['Point to a part','Touch your thumb to your index finger. Keep your middle finger straight.'],
+ piece:['Holding part','Move your hand or turn your wrist. Open the pinch to release.'],
+ group:['Holding whole model','Move your hand. Open all three fingers to release.'],
+ miss:['No part grabbed','Open your fingers, aim at the center of a part and pinch again.'],
+ scale:['Two pinches','Move your hands apart to enlarge the selection. Twist to rotate it.'],
+ palms:['Open palms','Move your hands apart to spread the parts. Bring them closer to close the gaps.'],
+ fist:['Fist','Move your fist sideways or up and down to rotate.']
 }
 function feedback(title,note){$('gesture').textContent=title;$('tip').textContent=note}
 function receive(data){
- if(!data){stop();message('Se interrumpió el seguimiento. Vuelve a activar la cámara.');return}
+ if(!data){stop();message('Tracking stopped. Start the camera again.');return}
  if(!model||loading)return
  const {pose,hands,points}=data
- $('empty').hidden=true;$('face').textContent=pose?'Rostro activo':'Sin rostro'
+ $('empty').hidden=true;$('face').textContent=pose?'Face tracked':'No face detected'
  const preview=$('skeleton')
  preview.width=480;preview.height=270
  const c=preview.getContext('2d')
@@ -190,9 +190,9 @@ function receive(data){
  const mode=controller.mode,col=({piece:'#ffca68',group:'#cf9cff',palms:'#64ffd3',miss:'#ff897d'})[mode]||'#74eaff'
  if(hands.length && !mode){
   const percent=Math.round(clamp(1-(hands[0].pinch-controller.threshold)/.8)*100)
-  feedback('Pinza · '+percent+' %',percent>=100?'Mantén los dedos juntos un instante.':'Cierra pulgar e índice hasta llegar al 100 %. Si no llegas, sube la sensibilidad.')
+  feedback('Pinch · '+percent+'%',percent>=100?'Hold your fingers together for a moment.':'Pinch your thumb and index finger together. If the meter stays below 100%, raise the sensitivity.')
  }else if(hands.length)feedback(...tips[mode])
- else feedback('Muestra una mano','Coloca la mano a la altura del pecho, con los dedos visibles.')
+ else feedback('Show one hand','Hold your hand at chest height with your fingers in view.')
  for(let i=0;i<2;i++){
   const cursor=$('cursor'+i),p=controller.filter[i]
   cursor.hidden=!p||!hands.length
@@ -203,25 +203,25 @@ function receive(data){
 }
 function stop(){
  camera?.abort();camera=null;controller?.reset();resetView()
- $('camera').textContent='Activar cámara';$('dot').classList.remove('live')
+ $('camera').textContent='Start camera';$('dot').classList.remove('live')
  $('touch').hidden=true;$('empty').hidden=false;$('calibrate').disabled=true
  $('cursor0').hidden=$('cursor1').hidden=true;$('skeleton').width=1
- $('face').textContent='Sin seguimiento';$('gesture').style.color=''
+ $('face').textContent='Tracking off';$('gesture').style.color=''
  for(const k of Object.keys(cards))$('card-'+k).classList.remove('on')
- feedback('Prueba con el ratón','Arrastra el fondo para girar. Mayús y arrastre para mover una pieza.')
+ feedback('Try the mouse','Drag the background to rotate. Shift-drag a part to move it.')
 }
 $('camera').onclick=async()=>{
  if(camera){stop();return}
  const abort=camera=new AbortController()
- $('camera').textContent='Apagar cámara'
- feedback('Activando cámara…','Permite el acceso a la cámara para detectar las manos.')
+ $('camera').textContent='Stop camera'
+ feedback('Starting camera…','Allow camera access to track your hands.')
  try{
   await track(video,receive,abort.signal)
   if(abort.signal.aborted)return
   $('dot').classList.add('live');$('touch').hidden=false;$('calibrate').disabled=false
  }catch(err){
   if(abort.signal.aborted)return
-  stop();feedback('Cámara no disponible',err.name==='NotAllowedError'?'Permite el acceso en tu navegador y vuelve a intentarlo.':err.message)
+  stop();feedback('Camera unavailable',err.name==='NotAllowedError'?'Allow camera access in your browser and try again.':err.message)
  }
 }
 window.addEventListener('pagehide',stop)

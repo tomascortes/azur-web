@@ -17,10 +17,10 @@ const server=createServer(async(req,res)=>{
   const headers={'Content-Type':types[extname(file)]||'application/octet-stream','Content-Length':end-start+1,'Accept-Ranges':'bytes','Cache-Control':'no-cache'}
   if(range)headers['Content-Range']='bytes '+start+'-'+end+'/'+data.length
   res.writeHead(range?206:200,headers);res.end(data.subarray(start,end+1))
- }catch{res.writeHead(404);res.end('No encontrado')}
+ }catch{res.writeHead(404);res.end('Not found')}
 })
 server.listen(Number(process.env.PORT||0),'127.0.0.1',()=>{
  const url='http://127.0.0.1:'+server.address().port+'/'
- console.log('Azur · '+url+'\nDeja esta ventana abierta. Para salir pulsa Ctrl+C.')
+ console.log('Azur · '+url+'\nKeep this window open. Press Ctrl+C to stop.')
  if(process.argv.includes('--open'))execFile('open',[url])
 })
